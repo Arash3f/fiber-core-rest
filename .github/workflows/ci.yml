@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   checks:
@@ -31,6 +30,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -46,12 +46,28 @@ jobs:
           TEST_DATABASE_URL: postgres://fiber_ci:fiber_ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/fiber_test?sslmode=disable
         run: make test-all
 
+      - name: Find lint baseline
+        id: lint-base
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$PR_BASE" ]]; then
+            base="$PR_BASE"
+          elif [[ -n "$PUSH_BEFORE" ]] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            base="$PUSH_BEFORE"
+          else
+            base=$(git rev-list --first-parent --max-parents=0 HEAD)
+          fi
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+
       - name: Lint changed lines
+        if: steps.lint-base.outputs.sha != github.sha
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
-          only-new-issues: true
-          args: --build-tags=integration,e2e,smoke
+          args: --build-tags=integration,e2e,smoke --new-from-rev=${{ steps.lint-base.outputs.sha }}
 
       - name: Smoke test production Compose
         env:
