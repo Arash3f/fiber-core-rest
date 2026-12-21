@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fiber_ci
+          POSTGRES_PASSWORD: fiber_ci
+          POSTGRES_DB: fiber_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U fiber_ci -d fiber_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          go-version-file-latest-patch: true
+
+      - name: Vet and build
+        run: |
+          go vet -tags=integration,e2e,smoke ./...
+          go build ./...
+
+      - name: Unit and PostgreSQL tests
+        env:
+          TEST_DATABASE_URL: postgres://fiber_ci:fiber_ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/fiber_test?sslmode=disable
+        run: make test-all
+
+      - name: Lint changed lines
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          only-new-issues: true
+          args: --build-tags=integration,e2e,smoke
+
+      - name: Smoke test production Compose
+        env:
+          BASE_URL: http://127.0.0.1:3011
+        run: |
+          export DATABASE_PASSWORD="$(openssl rand -hex 24)"
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          cp docker/production/.env.docker.prod.sample docker/production/.env.docker.prod
+          compose=(docker compose --env-file docker/production/.env.docker.prod -f docker/production/docker-compose.yml)
+          cleanup() {
+            "${compose[@]}" down -v
+          }
+          trap cleanup EXIT
+          if ! "${compose[@]}" up --build --wait --wait-timeout 120 || ! make test-smoke; then
+            "${compose[@]}" logs
+            exit 1
+          fi

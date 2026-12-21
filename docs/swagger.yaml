@@ -1,0 +1,528 @@
+definitions:
+  fiber-core-rest_internal_httpx.APIError:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+      module:
+        type: string
+      path:
+        type: string
+      persianTranslation:
+        type: string
+      statusCode:
+        type: integer
+      timestamp:
+        type: string
+    type: object
+  internal_auth.Success:
+    properties:
+      success:
+        type: boolean
+    type: object
+  internal_auth.Tokens:
+    properties:
+      accessToken:
+        type: string
+      refreshToken:
+        type: string
+    type: object
+  internal_auth.changeMyPasswordInput:
+    properties:
+      currentPassword:
+        type: string
+      newPassword:
+        type: string
+    type: object
+  internal_auth.changePasswordData:
+    properties:
+      newPassword:
+        type: string
+    type: object
+  internal_auth.changePasswordInput:
+    properties:
+      data:
+        $ref: '#/definitions/internal_auth.changePasswordData'
+      where:
+        properties:
+          id:
+            type: string
+        type: object
+    type: object
+  internal_auth.loginInput:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_auth.refreshInput:
+    properties:
+      refreshToken:
+        type: string
+    type: object
+  internal_auth.registerInput:
+    properties:
+      name:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_health.apiError:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+      module:
+        type: string
+      path:
+        type: string
+      persianTranslation:
+        type: string
+      statusCode:
+        type: integer
+      timestamp:
+        type: string
+    type: object
+  internal_health.checkResponse:
+    properties:
+      database:
+        type: string
+      status:
+        type: string
+      timestamp:
+        type: string
+    type: object
+  internal_user.Page:
+    properties:
+      count:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/internal_user.PublicUser'
+        type: array
+    type: object
+  internal_user.PublicUser:
+    properties:
+      active:
+        type: boolean
+      createdDate:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      role:
+        type: string
+      updatedDate:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_user.createInput:
+    properties:
+      name:
+        type: string
+      password:
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_user.deleteSuccess:
+    properties:
+      success:
+        type: boolean
+    type: object
+  internal_user.idInput:
+    properties:
+      id:
+        type: string
+    type: object
+  internal_user.updateDataInput:
+    properties:
+      active:
+        type: boolean
+      name:
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_user.updateMeInput:
+    properties:
+      name:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_user.updateUserInput:
+    properties:
+      data:
+        $ref: '#/definitions/internal_user.updateDataInput'
+      where:
+        $ref: '#/definitions/internal_user.idInput'
+    type: object
+info:
+  contact: {}
+  description: Production-oriented Fiber REST API, parallel to the NestJS core starter
+  title: Fiber Core REST
+  version: 1.0.0
+paths:
+  /auth/changeMyPassword:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: password change
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_auth.changeMyPasswordInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_auth.Success'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Change the current user's password
+      tags:
+      - Auth
+  /auth/changePassword:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: admin password change
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_auth.changePasswordInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_auth.Success'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Update user password
+      tags:
+      - Auth
+  /auth/logIn:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_auth.loginInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_auth.Tokens'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      summary: Login user
+      tags:
+      - Auth
+  /auth/logout:
+    post:
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_auth.Success'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Logout user
+      tags:
+      - Auth
+  /auth/refreshToken:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: refresh token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_auth.refreshInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_auth.Tokens'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      summary: Refresh token
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: registration
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_auth.registerInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_auth.Tokens'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      summary: Register a new member account
+      tags:
+      - Auth
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_health.checkResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_health.apiError'
+      summary: Health check
+      tags:
+      - Health
+  /user:
+    get:
+      parameters:
+      - description: UUID filter
+        in: query
+        name: id
+        type: string
+      - description: username contains
+        in: query
+        name: username
+        type: string
+      - description: name contains
+        in: query
+        name: name
+        type: string
+      - description: Admin or Member
+        in: query
+        name: role
+        type: string
+      - description: active filter
+        in: query
+        name: active
+        type: boolean
+      - default: 10
+        description: page size 0-200
+        in: query
+        name: take
+        type: integer
+      - default: 0
+        description: offset
+        in: query
+        name: skip
+        type: integer
+      - description: sort column
+        in: query
+        name: sortField
+        type: string
+      - default: true
+        description: sort direction
+        in: query
+        name: sortDescending
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_user.Page'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: List users
+      tags:
+      - User
+  /user/{id}:
+    delete:
+      parameters:
+      - description: user UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_user.deleteSuccess'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Soft-delete a user
+      tags:
+      - User
+  /user/createUser:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: new user
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_user.createInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_user.PublicUser'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Create new user
+      tags:
+      - User
+  /user/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_user.PublicUser'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Get my information
+      tags:
+      - User
+  /user/updateMe:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: profile fields
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_user.updateMeInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_user.PublicUser'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Update my own profile
+      tags:
+      - User
+  /user/updateUser:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: where + data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_user.updateUserInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_user.PublicUser'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber-core-rest_internal_httpx.APIError'
+      security:
+      - BearerAuth: []
+      summary: Update user
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT access token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
