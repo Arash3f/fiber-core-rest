@@ -224,6 +224,21 @@ Each database-backed test creates and removes its own schema. The test role need
 
 GitHub Actions runs build, vet, unit tests, PostgreSQL integration and E2E tests, lint on changed lines, and a smoke test against the production Compose stack on pull requests and pushes to `main`.
 
+## Commit messages
+
+Use Conventional Commits, for example `fix(auth): reject expired refresh tokens`.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, set up the tools and the hook from the repository root:
+
+```powershell
+uv tool install commitizen==4.16.5
+uv tool install lefthook==2.3.3
+lefthook install
+```
+
+If either command is missing from your PATH after installation, run `uv tool update-shell` and reopen the terminal.
+Stage your changes and run `cz commit` for interactive prompts. Lefthook validates the message for both `cz commit` and `git commit`.
+GitHub Actions also checks the commit messages in pull requests and pushes to `main`.
+
 ## Authentication
 
 1. Login or registration returns an access token and a longer-lived refresh token.
